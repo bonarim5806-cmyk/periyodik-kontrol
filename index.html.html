@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Periyodik Kontrol</title>
+<style>
+:root{--z:#f3f5f7;--k:#fff;--y:#17212b;--s:#586674;--c:#dbe1e7;--a:#12507b;--g:#17653a;--gz:#e3f3e8;--r:#a32020;--rz:#fbe7e6;--u:#7a4b00;--uz:#fdf0d5}
+*{box-sizing:border-box}body{margin:0;background:var(--z);color:var(--y);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:620px;margin:0 auto;padding:14px 14px 110px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:46px;border:1px solid var(--c);background:var(--k);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #6aa5d0;outline-offset:1px}
+.ana{background:var(--a);color:#fff;border-color:var(--a);font-weight:600;width:100%}
+input,textarea{width:100%;border:1px solid #aab5bf;border-radius:10px;padding:11px 12px;background:#fff;min-height:46px}
+label{display:block;font-size:14px;color:var(--s);margin:0 0 4px}
+.kart{background:var(--k);border:1px solid var(--c);border-radius:12px;padding:14px;margin-top:12px}
+.ince{font-size:14px;color:var(--s)}.sira{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.uyari{background:var(--uz);color:var(--u);border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:12px}
+.hata{color:var(--r);font-size:15px;min-height:22px;margin-top:8px}
+.cubuk{height:9px;background:var(--c);border-radius:5px;overflow:hidden;margin-top:8px}.cubuk i{display:block;height:100%;background:var(--g)}
+.sec{display:flex;gap:8px;margin:12px 0}.sec button{flex:1;padding:8px 4px;font-size:14px}.sec button[aria-pressed=true]{background:var(--y);color:#fff;border-color:var(--y)}
+.satir{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--c);border-radius:0;padding:11px 14px}
+.satir b{display:block}.liste{background:var(--k);border:1px solid var(--c);border-radius:12px;overflow:hidden}
+.et{font-size:13px;border-radius:7px;padding:3px 9px;white-space:nowrap;background:var(--z);color:var(--s)}.et.u{background:var(--gz);color:var(--g)}.et.e{background:var(--rz);color:var(--r)}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.madde{border-top:1px solid var(--c);padding:10px 0}.madde>.sira span{flex:1}
+.ue{display:flex;gap:6px}.ue button{padding:8px 11px;font-size:14px;min-height:44px}.ue .u[aria-pressed=true]{background:var(--gz);color:var(--g);border-color:var(--g);font-weight:600}.ue .e[aria-pressed=true]{background:var(--rz);color:var(--r);border-color:var(--r);font-weight:600}
+.foto{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.foto div{position:relative}.foto img{width:76px;height:76px;object-fit:cover;border-radius:9px;display:block}.foto div button{position:absolute;top:-7px;right:-7px;min-height:30px;width:30px;padding:0;border-radius:50%;background:var(--y);color:#fff}
+.alt{position:fixed;left:0;right:0;bottom:0;background:var(--k);border-top:1px solid var(--c);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}.alt div{max-width:592px;margin:0 auto}
+.alt .hata{margin:0 0 6px;min-height:0}
+.okuyucu{position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column}.okuyucu video{flex:1;min-height:0;width:100%;object-fit:cover}
+.cerceve{position:absolute;left:50%;top:40%;width:min(70vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #fff;border-radius:16px;pointer-events:none}
+.okalt{background:var(--k);padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="ekran"><p class="ince">Açılıyor…</p></main>
+<script>
+// Web uygulaması linkini (sonu /exec) aşağıdaki tırnakların arasına yapıştırın:
+var API = 'https://script.google.com/macros/s/AKfycbx3vQxbyuoPq32tBzrpn2tppzumdKlTwCLaxl9jK8jdOKotPobeE_lCcw6dMLBAZc2U/exec';
+
+var ACILIS = (/[?&]kod=([A-Za-z]{2,5}-\d{1,4}(?:-[Bb])?)(?:&|$)/.exec(location.search) || ['', ''])[1].toUpperCase();
+var V = null, F = null, sifre = '', kisi = '', suz = 0, ara = '', acilisBakildi = false;
+var E = document.getElementById('ekran');
+function sakla(k, v) { try { localStorage.setItem('pk_' + k, v); } catch (e) {} }
+function al(k) { try { return localStorage.getItem('pk_' + k) || ''; } catch (e) { return ''; } }
+function el(t, o, c) {
+  var x = document.createElement(t); o = o || {};
+  Object.keys(o).forEach(function (k) {
+    if (k === 'text') x.textContent = o[k]; else if (k.slice(0, 2) === 'on') x[k] = o[k]; else if (o[k] !== null && o[k] !== false) x.setAttribute(k, o[k]);
+  });
+  (c || []).forEach(function (y) { if (y) x.appendChild(y); });
+  return x;
+}
+function sunucu(ad, args, ok, hata) {
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API.trim())) return hata('Sistem linki sayfaya yapıştırılmamış.');
+  var dur = window.AbortController ? new AbortController() : null, z = setTimeout(function () { if (dur) dur.abort(); }, 90000);
+  var son = null;
+  fetch(API.trim(), { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ islem: ad, args: args }), signal: dur ? dur.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .then(function (c) { son = c; }, function () { son = { hata: 'Sisteme bağlanılamadı. İnterneti kontrol edip tekrar deneyin.' }; })
+    .then(function () { clearTimeout(z); if (son.hata) hata(son.hata); else ok(son.sonuc); });
+}
+function goster(p) { E.textContent = ''; p.forEach(function (x) { if (x) E.appendChild(x); }); window.scrollTo(0, 0); }
+function sayi(x) { x = String(x || '').trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(x) ? Number(x) : NaN; }
+function tr(x) { return Math.round(x).toLocaleString('tr-TR'); }
+
+function girisEkrani(msj) {
+  var a = el('input', { id: 'ad', autocomplete: 'name', maxlength: 60 }), k = el('input', { id: 'kod', inputmode: 'numeric', autocomplete: 'off', maxlength: 20 });
+  a.value = kisi || al('kisi');
+  var h = el('p', { class: 'hata', 'aria-live': 'polite', text: msj || '' }), b = el('button', { class: 'ana', type: 'submit', text: 'Başla' });
+  var f = el('form', { class: 'kart' }, [el('label', { 'for': 'ad', text: 'Adınız soyadınız' }), a, el('p', { style: 'height:12px' }), el('label', { 'for': 'kod', text: 'Kontrol kodu' }), k, h, b]);
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    if (a.value.trim().length < 3) { h.textContent = 'Adınızı yazın.'; a.focus(); return; }
+    if (!k.value.trim()) { h.textContent = 'Kontrol kodunu yazın.'; k.focus(); return; }
+    b.textContent = 'Açılıyor…'; b.disabled = true; h.textContent = '';
+    kisi = a.value.trim(); sifre = k.value.trim(); yukle();
+  };
+  goster([el('h1', { text: 'Periyodik kontrol' }), el('p', { class: 'ince', text: 'Ardıç Cam Temelli' }), f,
+    el('p', { class: 'ince', style: 'margin-top:14px', text: 'Bu sayfa yalnızca periyodik kontrol içindir. Makine arızası için arıza barkodunu okutun.' })]);
+}
+function yukle() {
+  sunucu('giris', [sifre], function (d) {
+    V = d; sakla('kisi', kisi); sakla('sifre', sifre);
+    var ilk = ACILIS && !acilisBakildi && d.liste.filter(function (x) { return x.kod === ACILIS; })[0];
+    acilisBakildi = true;
+    if (ilk) formAc(ilk); else listeEkrani();
+  }, function (m) {
+    if (m.indexOf('KOD: ') >= 0) { sakla('sifre', ''); m = m.slice(m.indexOf('KOD: ') + 5); }
+    girisEkrani(m);
+  });
+}
+function sade(x) { return x.toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/[^a-z0-9ğüşöç]/g, '').replace(/([a-zğüşöç])0+(\d)/g, '$1$2'); }
+
+function listeEkrani() {
+  var t = V.liste.length, y = V.liste.filter(function (x) { return x.d; }).length;
+  var i = el('input', { id: 'ara', type: 'search', placeholder: 'Örnek: VIN-004, vantuz 12, temper', autocomplete: 'off' }); i.value = ara;
+  var L = el('div', { class: 'liste' }), S = el('div', { class: 'sec' });
+  function ciz() {
+    S.textContent = '';
+    ['Kalan', 'Eksikli', 'Uygun'].forEach(function (n, j) {
+      var w = [0, 2, 1][j], a = V.liste.filter(function (x) { return x.d === w; }).length;
+      S.appendChild(el('button', { type: 'button', 'aria-pressed': String(suz === w), text: n + ' ' + a, onclick: function () { suz = w; ciz(); } }));
+    });
+    var q = sade(ara);
+    var r = V.liste.filter(function (x) { return q ? (sade(x.kod) + '|' + sade(x.ad) + '|' + sade(x.yer)).indexOf(q) >= 0 : x.d === suz; });
+    L.textContent = '';
+    r.slice(0, 80).forEach(function (x) {
+      L.appendChild(el('button', { type: 'button', class: 'satir', onclick: function () { formAc(x); } }, [
+        el('span', {}, [el('b', { text: x.kod + ' · ' + x.ad }), el('span', { class: 'ince', text: x.yer })]),
+        x.d ? el('span', { class: 'et ' + (x.d === 1 ? 'u' : 'e'), text: x.d === 1 ? 'Uygun' : 'Eksikli' }) : null]));
+    });
+    if (!r.length) L.appendChild(el('p', { class: 'ince', style: 'padding:16px', text: q ? 'Eşleşen ekipman yok.' : 'Bu listede ekipman yok.' }));
+    if (r.length > 80) L.appendChild(el('p', { class: 'ince', style: 'padding:12px 14px', text: 'İlk 80 ekipman görünüyor. Kalanı için arama yapın.' }));
+  }
+  i.oninput = function () { ara = i.value; ciz(); };
+  var bar = el('i'); bar.style.width = (t ? y / t * 100 : 0) + '%';
+  var bh = el('p', { class: 'hata', 'aria-live': 'polite' }), bg = el('input', { type: 'file', id: 'barkod', accept: 'image/*', capture: 'environment', hidden: '' });
+  var bb = el('button', { type: 'button', class: 'ana', text: 'Barkod okut', onclick: function () {
+    bh.textContent = '';
+    canliOku(koduAc, function (m) { if (m === 'foto') { bg.click(); return; } fb2.hidden = false; bh.textContent = m + 'Aşağıdaki Fotoğrafla oku düğmesini kullanın.'; });
+  } });
+  var fb2 = el('button', { type: 'button', hidden: '', style: 'width:100%;margin-top:8px', text: 'Fotoğrafla oku', onclick: function () { bh.textContent = ''; bg.click(); } });
+  function koduAc(k) {
+    var x = V.liste.filter(function (y) { return y.kod === k; })[0];
+    if (x) formAc(x); else bh.textContent = 'Barkod okundu: ' + k + '. Bu ekipman bu dönemin kontrol listesinde yok.';
+  }
+  bg.onchange = function () {
+    var d = bg.files[0]; if (!d) return; bb.textContent = 'Okunuyor…'; bb.disabled = true;
+    barkodCoz(d, function (t) {
+      bb.textContent = 'Barkod okut'; bb.disabled = false; bg.value = '';
+      if (t === null) { bh.textContent = 'Barkod okuyucu açılamadı. Ekipmanı aşağıdan arayın.'; return; }
+      var k = kodBul(t);
+      if (!k) { bh.textContent = t ? 'Bu barkod periyodik kontrol etiketi değil.' : 'Barkod okunamadı. Etikete yaklaşıp yeniden çekin.'; return; }
+      koduAc(k);
+    });
+  };
+  ciz();
+  goster([V.deneme ? el('p', { class: 'uyari', text: 'Deneme modu açık. Kayıtlar gerçek sayılmaz.' }) : null,
+    el('div', { class: 'sira' }, [el('h1', { text: 'Kontrol ' + V.donem }), el('button', { type: 'button', text: 'Çıkış', onclick: function () { sakla('sifre', ''); sifre = ''; girisEkrani(''); } })]),
+    el('div', { class: 'kart' }, [el('p', { text: t + ' ekipmandan ' + y + ' tanesi kontrol edildi' }), el('div', { class: 'cubuk' }, [bar])]),
+    el('div', { style: 'margin-top:12px' }, [bg, bb, fb2, bh]), el('div', {}, [el('label', { 'for': 'ara', text: 'Ekipman ara' }), i]), S, L]);
+}
+
+function kodBul(t) {
+  try { t = decodeURIComponent(String(t)); } catch (e) { t = String(t); }
+  var m = /(?:entry\.\d+=|kod=|^)([A-Z]{2,5}-\d{1,4}(?:-B)?)(?:&|$)/i.exec(t.trim());
+  return m ? m[1].toUpperCase() : '';
+}
+function qrYukle(ok, hata) {
+  if (window.jsQR) return ok();
+  var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.onload = ok; s.onerror = hata; document.head.appendChild(s);
+}
+function sureli(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('süre')); }, ms); })]); }
+function canliOku(bulundu, olmadi) {
+  var md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia) return olmadi('');
+  var bitti = false, akis = null, sayac = 0, det = null, eskiOdak = document.activeElement;
+  var v = el('video', { playsinline: '', muted: '' }), d = el('p', { 'aria-live': 'polite', text: 'Kamera açılıyor…' }); v.muted = true;
+  var foto = el('button', { type: 'button', text: 'Fotoğrafla oku', onclick: function () { kapat(); olmadi('foto'); } });
+  var kap = el('button', { type: 'button', text: 'Kapat', onclick: function () { kapat(); } });
+  var p = el('div', { class: 'okuyucu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Barkod okuyucu' }, [v, el('div', { class: 'cerceve' }), el('div', { class: 'okalt' }, [d, el('div', { class: 'iki' }, [kap, foto])])]);
+  function kapat() { if (bitti) return; bitti = true; if (akis) akis.getTracks().forEach(function (t) { t.stop(); }); p.remove(); if (eskiOdak && eskiOdak.focus) eskiOdak.focus(); }
+  p.onkeydown = function (e) { if (e.key === 'Escape') kapat(); };
+  document.body.appendChild(p); kap.focus();
+  if (window.BarcodeDetector) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
+  qrYukle(function () {}, function () { if (!det && !bitti) { kapat(); olmadi('Barkod okuyucu yüklenemedi, interneti kontrol edin. '); } });
+  var c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+  function sonuc(t) {
+    if (bitti || !t) return false;
+    var k = kodBul(t); if (!k) { d.textContent = 'Bu barkod periyodik kontrol etiketi değil.'; return false; }
+    if (navigator.vibrate) { try { navigator.vibrate(80); } catch (e) {} }
+    kapat(); bulundu(k); return true;
+  }
+  function tur() {
+    if (bitti) return;
+    var w = v.videoWidth, h = v.videoHeight;
+    if (!w || v.readyState < 2) return setTimeout(tur, 150);
+    var a = Math.min(w, h) * (sayac++ % 2 ? 1 : 0.7), n = Math.round(Math.min(900, a));
+    c.width = c.height = n; g.drawImage(v, (w - a) / 2, (h - a) / 2, a, a, 0, 0, n, n);
+    function jsq() {
+      if (bitti) return;
+      if (window.jsQR) { var i = g.getImageData(0, 0, n, n), r = window.jsQR(i.data, n, n); if (r && sonuc(r.data)) return; }
+      if (sayac === 60) d.textContent = 'Okunamadı mı? Biraz uzaklaşıp netleşmesini bekleyin ya da Fotoğrafla oku\'ya basın.';
+      setTimeout(tur, 120);
+    }
+    if (det) sureli(det.detect(c), 2000).then(function (r) { if (!(r.length && sonuc(r[0].rawValue))) jsq(); }, function () { det = null; jsq(); });
+    else jsq();
+  }
+  md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function (s) {
+    if (bitti) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    akis = s; v.srcObject = s; d.textContent = 'Etiketi çerçeveye alın, kendiliğinden okunur.';
+    var o = v.play(); if (o && o.catch) o.catch(function () {}); tur();
+  }).catch(function (e) {
+    if (bitti) return; kapat();
+    olmadi(e && e.name === 'NotAllowedError' ? 'Kamera izni kapalı. Adres çubuğundaki simgeden İzinler, Kamera, İzin ver yolunu izleyin. ' : 'Kamera açılamadı. ');
+  });
+}
+function barkodCoz(dosya, bitti) {
+  var u = URL.createObjectURL(dosya), i = new Image();
+  i.onerror = function () { URL.revokeObjectURL(u); bitti(null); };
+  i.onload = function () {
+    function tuval(en, kirp) {
+      var o = Math.min(1, en / Math.max(i.width, i.height) / kirp), c = document.createElement('canvas'), w = i.width * kirp, h = i.height * kirp;
+      c.width = Math.max(1, Math.round(w * o)); c.height = Math.max(1, Math.round(h * o));
+      c.getContext('2d').drawImage(i, (i.width - w) / 2, (i.height - h) / 2, w, h, 0, 0, c.width, c.height); return c;
+    }
+    function son(t) { URL.revokeObjectURL(u); bitti(t); }
+    function yedek() {
+      qrYukle(function () {
+        var d = [[1000, 1], [1000, 0.6], [1600, 1], [700, 1], [1000, 0.4]];
+        for (var n = 0; n < d.length; n++) {
+          var c = tuval(d[n][0], d[n][1]), g = c.getContext('2d').getImageData(0, 0, c.width, c.height), r = window.jsQR(g.data, c.width, c.height);
+          if (r && r.data) return son(r.data);
+        }
+        son('');
+      }, function () { son(null); });
+    }
+    if (window.BarcodeDetector) {
+      try { sureli(new BarcodeDetector({ formats: ['qr_code'] }).detect(tuval(1600, 1)), 3000).then(function (r) { if (r.length) son(r[0].rawValue); else yedek(); }, yedek); } catch (e) { yedek(); }
+    } else yedek();
+  };
+  i.src = u;
+}
+
+function formAc(x) {
+  if (x.d && !confirm(x.kod + ' bu dönemde kontrol edilmiş. Yeniden kontrol ederseniz önceki kayıt geçersiz olur. Devam edilsin mi?')) { if (!document.getElementById('ara')) listeEkrani(); return; }
+  F = { x: x, m: V.maddeler[x.tur].map(function () { return { s: 0, a: '', f: [] }; }), o: {}, not: '', bekle: 0, mesgul: false,
+    k: Date.now().toString(36) + Math.random().toString(36).slice(2, 12).replace(/[^a-z0-9]/g, '') + 'x' };
+  while (F.k.length < 12) F.k += '0';
+  var olc = V.olcumler[x.tur] || [], H = el('p', { class: 'hata', 'aria-live': 'assertive' }), hes = el('p', { class: 'ince', style: 'margin-top:10px', 'aria-live': 'polite' });
+  function hesap() {
+    var s = [], o = F.o, z = sayi(o.zx), a = sayi(o.ima), t = sayi(o.tms), k1 = sayi(o.k1), k2 = sayi(o.k2); hes.style.color = '';
+    if (x.kg) s.push('Test yükü: statik ' + tr(x.kg * 1.25) + ' kg, dinamik ' + tr(x.kg * 1.1) + ' kg');
+    if (x.tur === 'Pano' && z > 0) s.push('Kısa devre akımı ' + tr(218.5 / z) + ' A');
+    if (x.tur === 'Pano' && x.sal) s.push('Sınır değer ' + (500 / x.sal / 100).toFixed(2).replace('.', ',') + ' Ω');
+    if (x.mA && !isNaN(a) && !isNaN(t)) {
+      if (a > 0 && a <= x.mA && t <= 200) s.push('Röle testi sınır içinde');
+      else { s.push('Röle testi sınır dışında (' + x.mA + ' mA, 200 ms). Kaydedince eksik olarak açılır'); hes.style.color = 'var(--r)'; }
+    }
+    if (k2 > k1) { s.push('Kanca ağzı testten sonra açılmış, kancayı değerlendirin'); hes.style.color = 'var(--r)'; }
+    hes.textContent = s.join(' · ');
+  }
+  var kutular = olc.map(function (q) {
+    var zor = q.z && !(x.tur === 'Pano' && !x.sal);
+    var i = el('input', { id: 'o_' + q.k, inputmode: 'decimal', autocomplete: 'off', maxlength: 10 });
+    i.oninput = function () { F.o[q.k] = i.value; H.textContent = ''; hesap(); };
+    return el('div', {}, [el('label', { 'for': 'o_' + q.k, text: q.ad + ' (' + q.br + ')' + (zor ? '' : ', varsa') }), i]);
+  });
+  hesap();
+  var M = el('div');
+  function madde(j) {
+    var c = F.m[j], ad = V.maddeler[x.tur][j], kap = el('div', { class: 'madde', id: 'm_' + j });
+    function ciz() {
+      kap.textContent = '';
+      function b(s, t, k) { return el('button', { type: 'button', class: k, 'aria-pressed': String(c.s === s), 'aria-label': ad + ': ' + t, text: t, onclick: function () { c.s = s; H.textContent = ''; ciz(); if (s === 2 && !c.a) kap.querySelector('textarea').focus(); } }); }
+      kap.appendChild(el('div', { class: 'sira' }, [el('span', { text: ad }), el('div', { class: 'ue' }, [b(1, 'Uygun', 'u'), b(2, 'Eksik', 'e')])]));
+      if (c.s !== 2) return;
+      var t = el('textarea', { rows: 2, maxlength: 500, placeholder: 'Eksik nedir?', 'aria-label': ad + ' eksik açıklaması', style: 'margin-top:8px' });
+      t.value = c.a; t.oninput = function () { c.a = t.value; H.textContent = ''; };
+      var fo = el('div', { class: 'foto' });
+      c.f.forEach(function (d, n) {
+        fo.appendChild(el('div', {}, [el('img', { src: 'data:image/jpeg;base64,' + d, alt: 'Fotoğraf ' + (n + 1) }), el('button', { type: 'button', 'aria-label': 'Fotoğrafı sil', text: '×', onclick: function () { c.f.splice(n, 1); ciz(); } })]));
+      });
+      var g = el('input', { type: 'file', accept: 'image/*', hidden: '' });
+      g.onchange = function () {
+        var d = g.files[0]; if (!d) return; F.bekle++; fb.textContent = 'Hazırlanıyor…';
+        var form = F;
+        kucult(d, function (b64) { form.bekle--; if (b64) { if (c.f.length < 3) c.f.push(b64); } else H.textContent = 'Fotoğraf açılamadı, başka bir fotoğraf deneyin.'; ciz(); });
+      };
+      var fb = el('button', { type: 'button', text: 'Fotoğraf ekle', onclick: function () { g.click(); } });
+      kap.appendChild(t); kap.appendChild(fo);
+      if (c.f.length < 3) kap.appendChild(el('div', { style: 'margin-top:8px' }, [g, fb]));
+    }
+    kap.ciz = ciz; ciz(); return kap;
+  }
+  F.m.forEach(function (_, j) { M.appendChild(madde(j)); });
+  var n = el('textarea', { id: 'not', rows: 2, maxlength: 500 }); n.oninput = function () { F.not = n.value; };
+  var kb = el('button', { type: 'button', class: 'ana', text: 'Kaydet' });
+  kb.onclick = function () {
+    if (F.mesgul) return;
+    if (F.bekle) { H.textContent = 'Fotoğraf hazırlanıyor, birkaç saniye bekleyin.'; return; }
+    var o = {};
+    for (var i = 0; i < olc.length; i++) {
+      var q = olc[i], w = F.o[q.k], zor = q.z && !(x.tur === 'Pano' && !x.sal);
+      if (!String(w || '').trim()) { if (zor) return dur('Ölçüm eksik: ' + q.ad, 'o_' + q.k); continue; }
+      if (isNaN(sayi(w))) return dur('Sayı olarak yazın: ' + q.ad, 'o_' + q.k);
+      o[q.k] = sayi(w);
+    }
+    for (i = 0; i < F.m.length; i++) {
+      if (!F.m[i].s) return dur('İşaretlenmeyen madde: ' + V.maddeler[x.tur][i], 'm_' + i);
+      if (F.m[i].s === 2 && !F.m[i].a.trim()) return dur('Eksik açıklaması yazın: ' + V.maddeler[x.tur][i], 'm_' + i);
+    }
+    F.mesgul = true; kb.disabled = true; kb.textContent = 'Kaydediliyor…'; H.textContent = '';
+    sunucu('kaydet', [sifre, { anahtar: F.k, kod: x.kod, kontrolcu: kisi, maddeler: F.m, olcum: o, not: F.not }], function (r) {
+      x.d = r.sonuc === 'UYGUN' ? 1 : 2; F = null; ara = ''; suz = 0;
+      goster([el('div', { class: 'kart', style: 'text-align:center;padding:28px 16px' }, [
+        el('h1', { text: x.kod + ' kaydedildi' }), el('p', { style: 'margin:8px 0 20px', text: r.eksik ? r.eksik + ' eksik açıldı' : 'Uygun' }),
+        el('button', { type: 'button', class: 'ana', text: 'Sıradaki ekipman', onclick: listeEkrani })])]);
+    }, function (m) {
+      F.mesgul = false; kb.disabled = false; kb.textContent = 'Tekrar kaydet';
+      H.textContent = m.replace('KOD: ', '') + ' Yazdıklarınız duruyor.';
+    });
+  };
+  function dur(m, id) { H.textContent = m; var d = document.getElementById(id); d.scrollIntoView({ block: 'center' }); if (d.tagName === 'INPUT') d.focus(); }
+  goster([V.deneme ? el('p', { class: 'uyari', text: 'Deneme modu açık. Kayıtlar gerçek sayılmaz.' }) : null,
+    el('button', { type: 'button', text: 'Listeye dön', onclick: function () {
+      var dolu = F.not || Object.keys(F.o).some(function (k) { return F.o[k]; }) || F.m.some(function (c) { return c.s; });
+      if (F.mesgul || (dolu && !confirm('Kaydedilmedi. Yazdıklarınız silinsin mi?'))) return; F = null; listeEkrani();
+    } }),
+    el('div', { class: 'kart' }, [el('h1', { text: x.kod + ' · ' + x.ad }), el('p', { text: x.yer }), el('p', { class: 'ince', style: 'margin-top:4px', text: x.bilgi })]),
+    olc.length || x.kg ? el('div', { class: 'kart' }, [el('h2', { text: olc.length ? 'Ölçümler' : 'Test yükü' }), olc.length ? el('div', { class: 'iki' }, kutular) : null, hes]) : null,
+    el('div', { class: 'kart' }, [el('div', { class: 'sira', style: 'margin-bottom:10px' }, [el('h2', { text: 'Kontroller' }), el('button', { type: 'button', text: 'Kalanlar uygun', onclick: function () { F.m.forEach(function (c, j) { if (!c.s) { c.s = 1; M.children[j].ciz(); } }); H.textContent = ''; } })]), M]),
+    el('div', { class: 'kart' }, [el('label', { 'for': 'not', text: 'Not (isteğe bağlı)' }), n]),
+    el('div', { class: 'alt' }, [el('div', {}, [H, kb])])]);
+}
+function kucult(dosya, bitti) {
+  var u = URL.createObjectURL(dosya), i = new Image();
+  i.onload = function () {
+    var o = Math.min(1, 1280 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(i.width * o)); c.height = Math.max(1, Math.round(i.height * o));
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u); bitti(c.toDataURL('image/jpeg', 0.72).split(',')[1]);
+  };
+  i.onerror = function () { URL.revokeObjectURL(u); bitti(null); };
+  i.src = u;
+}
+kisi = al('kisi'); sifre = al('sifre');
+if (kisi && sifre) yukle(); else girisEkrani('');
+</script></body></html>
